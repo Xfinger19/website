@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+        <p class="text-muted">Selamat datang, {{ nama }}!</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Presensi Masuk -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-sign-in-alt"></i> Presensi Masuk</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('presensi_masuk') }}">
+                    <div class="mb-3">
+                        <label for="keterangan_masuk" class="form-label">Keterangan (opsional)</label>
+                        <textarea class="form-control" id="keterangan_masuk" name="keterangan" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-check-circle"></i> Presensi Masuk
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Presensi Pulang -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-sign-out-alt"></i> Presensi Pulang</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('presensi_pulang') }}">
+                    <div class="mb-3">
+                        <label for="keterangan_pulang" class="form-label">Keterangan (opsional)</label>
+                        <textarea class="form-control" id="keterangan_pulang" name="keterangan" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="fas fa-check-circle"></i> Presensi Pulang
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Riwayat Presensi Hari Ini -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Riwayat Presensi Hari Ini</h5>
+            </div>
+            <div class="card-body">
+                {% if presensi %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Jenis</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in presensi %}
+                                <tr>
+                                    <td>{{ p[3].strftime('%H:%M:%S') }}</td>
+                                    <td>
+                                        {% if p[4] == 'masuk' %}
+                                            <span class="badge bg-success">Masuk</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Pulang</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ p[5] or '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Belum ada presensi hari ini</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Menu Tambahan -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <a href="{{ url_for('data_presensi') }}" class="btn btn-outline-primary w-100">
+            <i class="fas fa-list"></i> Lihat Semua Presensi
+        </a>
+    </div>
+</div>
+{% endblock %}
